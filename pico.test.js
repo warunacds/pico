@@ -47,3 +47,44 @@ describe('html tag + renderToDOM', () => {
     expect(lis[2].textContent).toBe('c')
   })
 })
+
+describe('mount + update', () => {
+  beforeEach(() => {
+    // Static author-controlled markup — no user input, no XSS risk.
+    document.body.innerHTML = '<div id="app"></div>'
+  })
+
+  test('renders component into DOM', () => {
+    function Hello(state, update) { return html`<p>Hello ${state.name}</p>` }
+    mount('#app', Hello, { name: 'Pico' })
+    expect(document.querySelector('p').textContent).toBe('Hello Pico')
+  })
+
+  test('update re-renders with merged state', () => {
+    function Counter(state, update) {
+      return html`
+        <div>
+          <span id="val">${state.count}</span>
+          <button id="inc" onclick=${() => update({ count: state.count + 1 })}>+</button>
+        </div>
+      `
+    }
+    mount('#app', Counter, { count: 0 })
+    expect(document.querySelector('#val').textContent).toBe('0')
+    document.querySelector('#inc').click()
+    expect(document.querySelector('#val').textContent).toBe('1')
+    document.querySelector('#inc').click()
+    expect(document.querySelector('#val').textContent).toBe('2')
+  })
+
+  test('mount returns handle with getState', () => {
+    const handle = mount('#app', (s) => html`<div>${s.x}</div>`, { x: 7 })
+    expect(handle.getState().x).toBe(7)
+  })
+
+  test('update shallow-merges — does not clobber unrelated keys', () => {
+    const handle = mount('#app', (s) => html`<div>${s.a}-${s.b}</div>`, { a: 1, b: 2 })
+    handle.update({ a: 99 })
+    expect(handle.getState()).toEqual({ a: 99, b: 2 })
+  })
+})
