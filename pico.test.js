@@ -141,3 +141,44 @@ describe('composition + conditionals', () => {
     expect(document.querySelector('#b')).not.toBeNull()
   })
 })
+
+describe('route + navigate', () => {
+  beforeEach(_reset)
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="app"></div>'
+    window.history.pushState({}, '', '/')
+  })
+
+  test('renders matching route', () => {
+    function Home() { return html`<h1>Home</h1>` }
+    function About() { return html`<h1>About</h1>` }
+    mount('#app', route({ '/': Home, '/about': About }), {})
+    expect(document.querySelector('h1').textContent).toBe('Home')
+  })
+
+  test('renders correct component for current path', () => {
+    function Home() { return html`<h1>Home</h1>` }
+    function About() { return html`<h1>About</h1>` }
+    window.history.pushState({}, '', '/about')
+    mount('#app', route({ '/': Home, '/about': About }), {})
+    expect(document.querySelector('h1').textContent).toBe('About')
+  })
+
+  test('extracts route params into state.params', () => {
+    function Post(state) { return html`<h1>Post ${state.params.id}</h1>` }
+    window.history.pushState({}, '', '/post/42')
+    mount('#app', route({ '/post/:id': Post }), {})
+    expect(document.querySelector('h1').textContent).toBe('Post 42')
+  })
+
+  test('navigate() changes route and re-renders', () => {
+    function Home(state, update) {
+      return html`<div><h1>Home</h1><button id="go" onclick=${() => navigate('/about')}>Go</button></div>`
+    }
+    function About() { return html`<h1>About</h1>` }
+    mount('#app', route({ '/': Home, '/about': About }), {})
+    expect(document.querySelector('h1').textContent).toBe('Home')
+    document.querySelector('#go').click()
+    expect(document.querySelector('h1').textContent).toBe('About')
+  })
+})
