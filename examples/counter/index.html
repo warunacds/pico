@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pico — Counter</title>
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 4rem auto; text-align: center; }
+    button { font-size: 1.5rem; padding: .5rem 1.5rem; margin: .5rem; cursor: pointer; }
+    h1 { font-size: 4rem; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { html, mount } from '../../pico.js'
+
+    function Counter(state, update) {
+      return html`
+        <div>
+          <h1>${state.count}</h1>
+          <button onclick=${() => update({ count: state.count - 1 })}>−</button>
+          <button onclick=${() => update({ count: state.count + 1 })}>+</button>
+          <button onclick=${() => update({ count: 0 })}>Reset</button>
+        </div>
+      `
+    }
+
+    mount('#app', Counter, { count: 0 })
+  </script>
+</body>
+</html>
