@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pico — Routing</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 4rem auto; }
+    nav { display: flex; gap: 1rem; margin-bottom: 2rem; }
+    nav a { cursor: pointer; color: #0070f3; text-decoration: underline; }
+    li { margin: .5rem 0; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { html, mount, route, navigate } from '../../pico.js'
+
+    const posts = [
+      { id: 1, title: 'Hello Pico', body: 'This is the first post.' },
+      { id: 2, title: 'LLM-friendly UI', body: 'No hooks, no magic.' },
+    ]
+
+    function Nav() {
+      return html`
+        <nav>
+          <a onclick=${() => navigate('/')}>Home</a>
+          <a onclick=${() => navigate('/about')}>About</a>
+        </nav>
+      `
+    }
+
+    function Home(state, update) {
+      return html`
+        <div>
+          ${Nav()}
+          <h1>Home</h1>
+          <ul>
+            ${posts.map(p => html`
+              <li><a onclick=${() => navigate('/post/' + p.id)}>${p.title}</a></li>
+            `)}
+          </ul>
+        </div>
+      `
+    }
+
+    function About() {
+      return html`<div>${Nav()}<h1>About</h1><p>Pico — LLM-friendly frontend framework.</p></div>`
+    }
+
+    function Post(state) {
+      const post = posts.find(p => String(p.id) === state.params.id)
+      if (!post) return html`<div>${Nav()}<h1>Not found</h1></div>`
+      return html`
+        <div>
+          ${Nav()}
+          <h1>${post.title}</h1>
+          <p>${post.body}</p>
+          <a onclick=${() => navigate('/')}>← Back</a>
+        </div>
+      `
+    }
+
+    mount('#app', route({ '/': Home, '/about': About, '/post/:id': Post }), {})
+  </script>
+</body>
+</html>
