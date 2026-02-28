@@ -196,6 +196,14 @@ export function navigate(path) {
   if (_rerender) _rerender()
 }
 
+// For testing only — resets module-level state between tests
+export function _reset() {
+  _uid = 0
+  _slots.clear()
+  _events.clear()
+  _rerender = null
+}
+
 /**
  * Matches a route pattern (with :param segments) against an actual path.
  * Returns a params object on match, or null on mismatch.

@@ -1,7 +1,9 @@
 // pico.test.js
-import { html, mount, route, navigate, renderToDOM } from './pico.js'
+import { html, mount, route, navigate, renderToDOM, _reset } from './pico.js'
 
 describe('html tag + renderToDOM', () => {
+  beforeEach(_reset)
+
   test('creates a vnode object', () => {
     const vnode = html`<div>Hello</div>`
     expect(vnode).toBeDefined()
@@ -49,6 +51,8 @@ describe('html tag + renderToDOM', () => {
 })
 
 describe('mount + update', () => {
+  beforeEach(_reset)
+
   beforeEach(() => {
     // Static author-controlled markup — no user input, no XSS risk.
     document.body.innerHTML = '<div id="app"></div>'
@@ -93,6 +97,8 @@ describe('mount + update', () => {
 })
 
 describe('composition + conditionals', () => {
+  beforeEach(_reset)
+
   beforeEach(() => {
     document.body.innerHTML = '<div id="app"></div>'
   })
@@ -112,6 +118,7 @@ describe('composition + conditionals', () => {
       return html`<div><span id="n">${state.n}</span>${Btn(state, update)}</div>`
     }
     mount('#app', App, { n: 0 })
+    expect(document.querySelector('#n').textContent).toBe('0')   // baseline: initial render
     document.querySelector('#btn').click()
     expect(document.querySelector('#n').textContent).toBe('1')
   })
