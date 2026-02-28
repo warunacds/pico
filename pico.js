@@ -159,8 +159,9 @@ export function mount(selector, component, initialState) {
     container.replaceChildren(el)
   }
 
+  if (_rerender) window.removeEventListener('popstate', _rerender)
   _rerender = render
-  window.addEventListener('popstate', render)
+  window.addEventListener('popstate', _rerender)
 
   render()
 
