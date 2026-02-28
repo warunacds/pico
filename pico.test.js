@@ -179,6 +179,7 @@ describe('route + navigate', () => {
     mount('#app', route({ '/': Home, '/about': About }), {})
     expect(document.querySelector('h1').textContent).toBe('Home')
     document.querySelector('#go').click()
+    expect(window.location.pathname).toBe('/about')
     expect(document.querySelector('h1').textContent).toBe('About')
   })
 })

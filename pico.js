@@ -198,6 +198,7 @@ export function navigate(path) {
 
 // For testing only — resets module-level state between tests
 export function _reset() {
+  if (_rerender) window.removeEventListener('popstate', _rerender)
   _uid = 0
   _slots.clear()
   _events.clear()
