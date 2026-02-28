@@ -80,11 +80,14 @@ describe('mount + update', () => {
   test('mount returns handle with getState', () => {
     const handle = mount('#app', (s) => html`<div>${s.x}</div>`, { x: 7 })
     expect(handle.getState().x).toBe(7)
+    handle.update({ x: 42 })
+    expect(handle.getState().x).toBe(42)
   })
 
   test('update shallow-merges — does not clobber unrelated keys', () => {
     const handle = mount('#app', (s) => html`<div>${s.a}-${s.b}</div>`, { a: 1, b: 2 })
     handle.update({ a: 99 })
     expect(handle.getState()).toEqual({ a: 99, b: 2 })
+    expect(document.querySelector('div').textContent).toBe('99-2')
   })
 })
