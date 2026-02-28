@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pico — Todo</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 4rem auto; }
+    li { display: flex; align-items: center; gap: .75rem; padding: .4rem 0; list-style: none; }
+    li.done span { text-decoration: line-through; opacity: .5; }
+    input[type=text] { font-size: 1rem; padding: .4rem; flex: 1; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { html, mount } from '../../pico.js'
+
+    let nextId = 1
+
+    function App(state, update) {
+      function add() {
+        if (!state.input.trim()) return
+        update({
+          todos: [...state.todos, { id: nextId++, text: state.input, done: false }],
+          input: ''
+        })
+      }
+
+      return html`
+        <div>
+          <h1>Todos</h1>
+          <div>
+            <input
+              type="text"
+              value=${state.input}
+              oninput=${e => update({ input: e.target.value })}
+              onkeydown=${e => e.key === 'Enter' && add()}
+              placeholder="What needs doing?"
+            />
+            <button onclick=${add}>Add</button>
+          </div>
+          <ul>
+            ${state.todos.map(todo => html`
+              <li class=${todo.done ? 'done' : ''}>
+                <input type="checkbox" checked=${todo.done}
+                  onchange=${() => update({
+                    todos: state.todos.map(t => t.id === todo.id ? { ...t, done: !t.done } : t)
+                  })}
+                />
+                <span>${todo.text}</span>
+                <button onclick=${() => update({
+                  todos: state.todos.filter(t => t.id !== todo.id)
+                })}>✕</button>
+              </li>
+            `)}
+          </ul>
+          <p>${state.todos.filter(t => !t.done).length} remaining</p>
+        </div>
+      `
+    }
+
+    mount('#app', App, { todos: [], input: '' })
+  </script>
+</body>
+</html>
