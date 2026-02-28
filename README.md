@@ -32,11 +32,11 @@ That's it. No hooks. No JSX. No compiler. No config.
 ## LLM system prompt (the whole thing)
 
 > You are writing Pico components. Rules:
-> 1. A component is always `function Name(state, update) { return html\`...\` }`
+> 1. A component is always ``function Name(state, update) { return html`...` }``
 > 2. Change state with: `update({ key: newValue })` — shallow merge
 > 3. Compose by calling child components: `${Child(state, update)}`
 > 4. Events are just functions: `onclick=${() => update({...})}`
-> 5. Lists: `${items.map(item => html\`<li>${item.name}</li>\`)}`
+> 5. Lists: ``${items.map(item => html`<li>${item.name}</li>`)}``
 
 ## API
 
