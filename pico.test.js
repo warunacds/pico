@@ -91,3 +91,46 @@ describe('mount + update', () => {
     expect(document.querySelector('div').textContent).toBe('99-2')
   })
 })
+
+describe('composition + conditionals', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="app"></div>'
+  })
+
+  test('child component renders inside parent', () => {
+    function Child(state, update) { return html`<span id="child">${state.val}</span>` }
+    function Parent(state, update) { return html`<div>${Child(state, update)}</div>` }
+    mount('#app', Parent, { val: 'hi' })
+    expect(document.querySelector('#child').textContent).toBe('hi')
+  })
+
+  test('event in child triggers parent re-render', () => {
+    function Btn(state, update) {
+      return html`<button id="btn" onclick=${() => update({ n: state.n + 1 })}>click</button>`
+    }
+    function App(state, update) {
+      return html`<div><span id="n">${state.n}</span>${Btn(state, update)}</div>`
+    }
+    mount('#app', App, { n: 0 })
+    document.querySelector('#btn').click()
+    expect(document.querySelector('#n').textContent).toBe('1')
+  })
+
+  test('conditional rendering switches components', () => {
+    function A() { return html`<p id="a">A</p>` }
+    function B() { return html`<p id="b">B</p>` }
+    function App(state, update) {
+      return html`
+        <div>
+          ${state.show === 'a' ? A() : B()}
+          <button id="t" onclick=${() => update({ show: state.show === 'a' ? 'b' : 'a' })}>t</button>
+        </div>
+      `
+    }
+    mount('#app', App, { show: 'a' })
+    expect(document.querySelector('#a')).not.toBeNull()
+    document.querySelector('#t').click()
+    expect(document.querySelector('#a')).toBeNull()
+    expect(document.querySelector('#b')).not.toBeNull()
+  })
+})
