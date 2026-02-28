@@ -46,6 +46,10 @@ export function html(strings, ...values) {
     } else if (isVnode(val)) {
       raw += slotFor(val)
 
+    } else if (val === false || val === null || val === undefined) {
+      // Boolean false / null / undefined: remove the preceding `attr=` from raw
+      // so that e.g. checked=${false} emits no attribute at all.
+      raw = raw.replace(/\s*[\w][\w-]*=\s*$/, '')
     } else {
       raw += escapeText(val)
     }
@@ -88,7 +92,9 @@ export function renderToDOM(vnode) {
 
   // Resolve <pico-slot> placeholders first, collecting them upfront to
   // avoid live-NodeList mutation issues.
+  // Also handle the case where the root element itself is a pico-slot.
   const slots = Array.from(el.querySelectorAll('pico-slot'))
+  if (el.tagName && el.tagName.toLowerCase() === 'pico-slot') slots.unshift(el)
   slots.forEach(function(slot) {
     const id = slot.dataset.id
     const childVnode = _slots.get(id)

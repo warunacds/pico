@@ -48,6 +48,11 @@ describe('html tag + renderToDOM', () => {
     expect(lis[0].textContent).toBe('a')
     expect(lis[2].textContent).toBe('c')
   })
+
+  test('boolean false attribute is omitted', () => {
+    const el = renderToDOM(html`<input type="checkbox" checked=${false} />`)
+    expect(el.hasAttribute('checked')).toBe(false)
+  })
 })
 
 describe('mount + update', () => {
