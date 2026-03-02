@@ -1,5 +1,7 @@
 # Pico
 
+Alpha. Working in progress...
+
 An LLM-friendly frontend framework. One file. No build step. No magic.
 
 ## The whole mental model
